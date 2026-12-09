@@ -47,7 +47,7 @@ heyditto login <paste-key>
 heyditto status
 ```
 
-Should print:
+Example output (the live tool list varies by enabled features and grants; trust `heyditto status`):
 
 ```
 @heyditto/cli 1.x.x
