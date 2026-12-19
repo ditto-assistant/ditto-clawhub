@@ -18,8 +18,7 @@ Verify the binary is on `PATH`:
 heyditto --version
 ```
 
-Use `@heyditto/cli` 1.2.0 or newer for the current `fetch --memory-format`,
-`update`, and `publish` commands.
+Use `@heyditto/cli` 3.64.0 or newer for `heyditto spaces create` / `heyditto spaces available`, `--space <alias>` across memory commands, `fetch --memory-format`, `update`, and `publish`.
 
 ## 2. Create a claimable agent account
 
@@ -50,11 +49,11 @@ heyditto status
 Should print:
 
 ```
-@heyditto/cli 1.x.x
+@heyditto/cli 3.64.0
 endpoint:  https://api.heyditto.ai/mcp
 api key:   set  (source: config)
-tools:     fetch_memories, get_memory_network, save_memory,
-           list_memories, list_my_memories, publish_memory,
+tools:     create_space, fetch_memories, get_memory_network,
+           list_memories, list_spaces, publish_memory, save_memory,
            search_memories, search_memories_in_subjects, search_subjects,
            unpublish_memory, update_memory
 ```
@@ -74,6 +73,7 @@ OpenClaw will now use Ditto memory automatically when the conversation calls for
 | Symptom | Fix |
 |---|---|
 | `heyditto: command not found` | Reopen your shell or run `which npm` to confirm the npm prefix is on `PATH`. |
+| `Unknown command: spaces` or `Unknown option '--space'` | Update the CLI with `npm install -g @heyditto/cli@latest` (3.64.0+). |
 | `Unknown option '--memory-format'` or `Unknown command: update/publish` | Update the CLI with `npm install -g @heyditto/cli@latest`. |
 | `error: no Ditto API key configured` | Run `heyditto init --agent --agent-caller openclaw --json` for no-human setup, or `heyditto login <key>` if you already have a key. |
 | `heyditto status` shows `source: env` but you wanted `config` | The env var overrides. Run `unset DITTO_API_KEY` (and remove from `~/.zshrc` / `~/.bashrc` if persisted). |

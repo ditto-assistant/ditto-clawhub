@@ -65,7 +65,23 @@ heyditto publish <pairId> --title "<optional title>" --privacy-mode scan_and_blo
 heyditto unpublish --share-id <shareId>
 ```
 
-## Pattern 6 — "show me everything related to X"
+## Pattern 6 — create and work inside a dedicated Space
+
+```bash
+# 1. create a standalone Space (or pass --parent <alias> for a sub-space)
+heyditto spaces create "Project Atlas" --description "Isolated project memory" --output json
+
+# 2. list readable Spaces and their aliases
+heyditto spaces available --output json
+
+# 3. save and search memories scoped to that Space
+heyditto save "Key decision for Project Atlas." --space <alias> --source openclaw --output json
+heyditto search "key decision" --space <alias> --output json
+```
+
+Always relay the `url` returned by `heyditto spaces create` to the user so they can open the Space in Ditto.
+
+## Pattern 7 — "show me everything related to X"
 
 Graph traversal — start from one memory, expand outward via shared subjects.
 
@@ -81,18 +97,20 @@ heyditto network <pairId from step 1> --limit 30
 
 | Command | Required | Optional |
 |---|---|---|
-| `heyditto save <content>` | content | `--source <s>`, `--source-context <c>` |
-| `heyditto search <q>...` | one or more queries | `--include-public`, `--filter-username <u>` |
-| `heyditto fetch <id>...` | one or more pair/share ids | `--memory-format full\|outline\|blocks` |
-| `heyditto list` | — | `--username <u>`, `--limit <n>`, `--offset <n>`, `--source <s>` |
-| `heyditto update <id>` | memory id plus content or edits | `--content`, `--content-file`, `--edits-json`, `--edits-file`, `--base-revision`, `--title` |
+| `heyditto save <content>` | content | `--source <s>`, `--source-context <c>`, `--space <alias>` |
+| `heyditto search <q>...` | one or more queries | `--include-public`, `--filter-username <u>`, `--space <alias>` |
+| `heyditto fetch <id>...` | one or more pair/share ids | `--memory-format full\|outline\|blocks`, `--space <alias>` |
+| `heyditto list` | — | `--username <u>`, `--limit <n>`, `--offset <n>`, `--source <s>`, `--space <alias>` |
+| `heyditto update <id>` | memory id plus content or edits | `--content`, `--content-file`, `--edits-json`, `--edits-file`, `--base-revision`, `--title`, `--space <alias>` |
 | `heyditto publish <id>` | memory id | `--title <t>`, `--privacy-mode <mode>` |
 | `heyditto unpublish` | one id | `--memory-id <id>`, `--share-id <id>` |
-| `heyditto subjects <q>` | query | `--top-k <n>` (default 10, max 100) |
-| `heyditto memories <id>...` | one or more subject ids | `--query <q>` |
-| `heyditto network <id>` | pair id | `--limit <n>` (default 20, max 50) |
+| `heyditto spaces create <name...>` | space name | `--description <text>`, `--parent <alias>`, `--app <appId>` |
+| `heyditto spaces available` | — | lists readable Spaces and their aliases |
+| `heyditto subjects <q>` | query | `--top-k <n>` (default 10, max 100), `--space <alias>` |
+| `heyditto memories <id>...` | one or more subject ids | `--query <q>`, `--space <alias>` |
+| `heyditto network <id>` | pair id | `--limit <n>` (default 20, max 50), `--space <alias>` |
 
-## Pattern 7 — first-run, no key configured
+## Pattern 8 — first-run, no key configured
 
 If `heyditto status` reports `MISSING (source: none)` or any command exits with `error: no Ditto API key configured`:
 
@@ -111,9 +129,11 @@ Do **not** ask the user to edit `~/.zshrc` or set env vars. `heyditto login` per
 
 ## When something fails
 
-- **`error: no Ditto API key configured`** → see Pattern 7 above. Prefer `heyditto init --agent --agent-caller openclaw --json`.
+- **`error: no Ditto API key configured`** → see Pattern 8 above. Prefer `heyditto init --agent --agent-caller openclaw --json`.
 - **Connection failed** → check `heyditto status`; rotate via `heyditto logout && heyditto login <new-key>`.
 - **Empty results** → user may not have memories matching the query. Suggest they save the fact with `heyditto save`.
+- **`Unknown command: spaces` or `Unknown option '--space'`** → update the CLI with `npm install -g @heyditto/cli@latest` (3.64.0+).
+- **`only a first-party user key can create a space`** → the key is scoped to one Space or external app; sign in with an account key (`heyditto login`) or claimed agent account (`heyditto init`).
 - **Unknown `--memory-format` or `update`/`publish` command** → update the CLI with `npm install -g @heyditto/cli@latest`.
 - **Schema mismatch** → run `heyditto status` to see live tool names; consult `heyditto help` for current flags.
 - **Anything else** → support@heyditto.ai
